@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "table": {
+    "markers": ["序号", "条件内容", "定值", "条件确认", "备注"],
+    "header": "序号",
+    "conditionColumn": "条件内容",
+    "stopColumns": ["定值", "条件确认", "备注"],
+    "titlePatterns": ["^[零〇一二三四五六七八九十百千万两]+、"],
+    "subtitlePatterns": ["^\\d+\\.[^\\s]+"],
+    "numberPatterns": ["^\\d+$"],
+    "subitemPatterns": ["^\\d+\\.\\d+$"],
+    "preconditionSection": "试验条件",
+    "headerSkipLabels": ["序号", "条件确认"],
+    "skipSections": ["试验条件", "试验恢复", "结论", "存在问题"],
+    "contentSection": "试验内容"
+  },
+  "aliases": {
+    "与": "且",
+    "且": "且",
+    "相与": "且",
+    "或": "或",
+    "相或": "或",
+    "或取反": "或取反",
+    "与延时": "且",
+    "或延时": "或"
+  },
+  "qualified": [
+    {"pattern": "^与延时.*$", "operator": "且", "preserve": true},
+    {"pattern": "^或延时.*$", "operator": "或", "preserve": true},
+    {"pattern": "^与[，,]\\s*(?:脉冲|延时).+$", "operator": "且", "preserve": true},
+    {"pattern": "^且[，,]\\s*(?:脉冲|延时).+$", "operator": "且", "preserve": true},
+    {"pattern": "^或[，,]\\s*(?:脉冲|延时).+$", "operator": "或", "preserve": true},
+    {"pattern": "^或取反[，,]\\s*(?:脉冲|延时).+$", "operator": "或取反", "preserve": true}
+  ],
+  "specialR": [
+    "^R(?:$|[：:、])",
+    "\\bR\\d+\\b",
+    "R优先"
+  ],
+  "confirmedSpecialR": ["R优先"],
+  "namedGroups": [
+    {"name": "震打器工作1", "pattern": "震打器工作1"},
+    {"name": "震打器工作2", "pattern": "震打器工作2"},
+    {"name": "震打器工作", "pattern": "震打器工作(?:[12])?"},
+    {"name": "翻车机震动器工作1", "pattern": "翻车机震动器工作1"},
+    {"name": "翻车机震动器工作2", "pattern": "翻车机震动器工作2"}
+  ],
+  "embeddedExpressions": [
+    "^(?:与|且|或|相与|相或|或取反)[（(].*[）)]$"
+  ],
+  "output": {
+    "mode": "auto",
+    "max_inline_depth": 2,
+    "max_inline_length": 72
+  }
+}

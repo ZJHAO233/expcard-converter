@@ -1,5 +1,0 @@
-{
-  "main": "server.bundle.js",
-  "output": "sea-prep.blob",
-  "assets": {}
-}

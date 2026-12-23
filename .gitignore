@@ -1,49 +1,14 @@
-# 依赖目录
-node_modules/
 __pycache__/
-*.pyc
-
-# 大型可执行文件
-mimo.exe
-pandoc.exe
-
-# IDE/编辑器配置
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# 操作系统文件
-.DS_Store
-Thumbs.db
-desktop.ini
-
-# 日志文件
-*.log
-
-# 环境变量
-.env
-.env.local
-
-# Python
-*.pyc
-__pycache__/
-venv/
-.venv/
-
-# Node.js
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# 临时文件
-*.tmp
-*.temp
-~$*
-
-# 测试文件（可选）
-test/
-
-# 打包后文件
-dist/
+*.py[cod]
+/.venv/
+/dist/
+/python-runtime/
+/templates/
+/config.local.json
+/assets/
+*.xlsx
+*.xlsm
+*.xls
+*.docx
+*.pdf
+*.zip
