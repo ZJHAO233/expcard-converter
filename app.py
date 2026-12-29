@@ -83,6 +83,19 @@ def json_bytes(value) -> bytes:
     return json.dumps(value, ensure_ascii=False).encode("utf-8")
 
 
+def convert_selected_sheets(data: bytes, sheet_name, all_sheets: bool, layout_mode):
+    names, rows = read_workbook(BytesIO(data))
+    selected = sheet_name or (names[0] if names else None)
+    if selected not in names:
+        raise ValueError(f"找不到工作表：{selected}")
+    targets = names if all_sheets else [selected]
+    rules = Rules.load()
+    results = [convert_rows(rows[name], name, rules=rules, layout_mode=layout_mode) for name in targets]
+    empty_sheets = [result["sheetName"] for result in results
+                    if not any(line["kind"] == "item" for line in result["layout"])]
+    return selected, names, results, empty_sheets
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "ExpCardPython/2.0"
 
@@ -160,18 +173,11 @@ class Handler(BaseHTTPRequestHandler):
                 encoded = body.get("workbookBase64")
                 if not encoded:
                     raise ValueError("缺少 workbookBase64")
-                data = base64.b64decode(encoded)
-                names, rows_by_sheet = read_workbook(BytesIO(data))
-                selected_name = body.get("sheetName") or (names[0] if names else None)
-                if selected_name not in names:
-                    raise ValueError(f"找不到工作表：{selected_name}")
-                all_sheets = bool(body.get("allSheets", False))
-                targets = names if all_sheets else [selected_name]
-                rules = Rules.load()
-                results = [convert_rows(rows_by_sheet[name], name, rules=rules,
-                                        layout_mode=body.get("layoutMode")) for name in targets]
+                selected, names, results, empty_sheets = convert_selected_sheets(
+                    base64.b64decode(encoded), body.get("sheetName"), bool(body.get("allSheets")), body.get("layoutMode"))
                 markdown = "\n\n".join(f"# {result['sheetName']}\n\n{result['markdown']}" for result in results)
-                self.send_json({"sheetName": selected_name, "sheets": names, "markdown": markdown, "results": results})
+                self.send_json({"sheetName": selected, "sheets": names, "markdown": markdown,
+                                "results": results, "emptySheets": empty_sheets})
                 return
             if path == "/api/convert-workbook-to-word":
                 encoded = body.get("workbookBase64")
@@ -184,15 +190,15 @@ class Handler(BaseHTTPRequestHandler):
                 if template == FORMAL_TEMPLATE:
                     from formal_word import create_formal_document
                     options = validate_document_options(body.get("documentOptions"))
-                    names, rows = read_workbook(BytesIO(data))
-                    selected = body.get("sheetName") or (names[0] if names else None)
-                    if selected not in names:
-                        raise ValueError(f"找不到工作表：{selected}")
-                    targets = names if body.get("allSheets", False) else [selected]
-                    rules = Rules.load()
-                    results = [convert_rows(rows[name], name, rules=rules, layout_mode=body.get("layoutMode")) for name in targets]
+                    all_sheets = bool(body.get("allSheets"))
+                    selected, _, results, empty_sheets = convert_selected_sheets(
+                        data, body.get("sheetName"), all_sheets, body.get("layoutMode"))
+                    if len(empty_sheets) == len(results):
+                        scope = "全部工作表均" if all_sheets else f"工作表「{selected}」"
+                        raise ValueError(f"{scope}未识别到条件项，不能导出正式工程说明书。")
                     source_name = safe_name(body.get("sourceFilename"), "未提供源文件名")
-                    create_formal_document(results, options, title=title, source_name=source_name).save(output)
+                    create_formal_document(results, options, title=title, source_name=source_name,
+                                           empty_sheets=empty_sheets).save(output)
                 else:
                     template_path = ROOT / "templates" / Path(str(template)).name if template else None
                     if template_path is not None and not template_path.is_file():

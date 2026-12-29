@@ -2,7 +2,6 @@
 import unittest
 from io import BytesIO
 from pathlib import Path
-from unittest.mock import patch
 
 from docx import Document
 from docx.oxml.ns import qn
@@ -47,9 +46,17 @@ class FormalWordTests(unittest.TestCase):
             self.assertIn('PAGEREF', check._element.xml)
             self.assertEqual(check.settings.element.find(qn('w:updateFields')).get(qn('w:val')), 'true')
             self.assertIn('NUMPAGES', check.sections[0].footer._element.xml)
+            logo_path = Path(__file__).parent / 'assets' / 'engineering-logo.png'
+            logo = logo_path.read_bytes() if logo_path.is_file() else None
             for h in (check.sections[0].header, check.sections[0].first_page_header):
                 self.assertIn('TEST-01', h._element.xml)
                 self.assertEqual(len(h.tables[0].columns), 3)
+                images = [r.target_part.blob for r in h.part.rels.values() if r.reltype.endswith('/image')]
+                if logo is None:
+                    self.assertEqual(h.tables[0].cell(0, 0).text, '工程文件')
+                    self.assertEqual(images, [])
+                else:
+                    self.assertIn(logo, images)
 
     def test_metadata_and_warning_appendix(self):
         result = {'sheetName': '测试页', 'layout': [{'kind': 'item', 'text': '原分组【需复核】', 'depth': 0}], 'warnings': [{'source': 'B2', 'message': '逻辑含义待确认，保留原文及结构。'}]}
@@ -63,6 +70,7 @@ class FormalWordTests(unittest.TestCase):
         self.assertNotIn('复核', check.core_properties.keywords)
         self.assertIn('附录A  原表说明', check._element.xml)
         self.assertNotIn('样式评审稿', check._element.xml)
+        self.assertNotIn('西宁', check._element.xml)
         clean = create_formal_document([{'sheetName': '测试页', 'layout': [], 'warnings': []}], {}, title='文件名', source_name='来源.xlsx')
         self.assertNotIn('附录A', clean._element.xml)
 
@@ -77,7 +85,7 @@ class FormalWordTests(unittest.TestCase):
                 'headerTitle':'页眉标题', 'headerProject':'页眉工程',
                 'date':'2026年xx月xx日', 'revisionDate':'', 'revisionAuthor':'',
                 'overview':'概述第一段\n概述第二段', 'basis':'实际编制依据',
-                'hardware':'控制器配置如下：\nCU01 示例\nCU02 示例'}
+                'hardware':'控制器配置如下：\nCU24 示例\nCU30 示例'}
         doc = create_formal_document([{'sheetName':'系统', 'layout':[], 'warnings':[]}],
                                      validate_document_options(opts), title='文件名', source_name='源.xlsx')
         texts = [p.text for p in doc.paragraphs]
@@ -91,14 +99,9 @@ class FormalWordTests(unittest.TestCase):
         self.assertIn('页眉工程', doc.sections[0].header._element.xml)
         self.assertEqual([c.text for c in doc.tables[0].rows[1].cells][1:3], ['', ''])
         self.assertTrue(next(p for p in doc.paragraphs if p.text=='版本控制').paragraph_format.page_break_before)
-        for text in ('概述第一段', '概述第二段', 'CU01 示例', 'CU02 示例'):
+        for text in ('概述第一段', '概述第二段', 'CU24 示例', 'CU30 示例'):
             self.assertEqual(next(p for p in doc.paragraphs if p.text==text).paragraph_format.first_line_indent.pt, 24)
         self.assertIn('本说明书由《源.xlsx》试验卡转换整理而成。正式编制依据：实际编制依据', texts)
-
-    def test_formal_export_without_company_logo(self):
-        with patch('formal_word._LOGO', Path(__file__).with_name('absent-test-logo.png')):
-            doc = create_formal_document([], {}, title='示例说明书', source_name='示例.xlsx')
-        self.assertEqual(doc.sections[0].header.tables[0].cell(0, 0).text, '工程文件')
 
 
 if __name__ == '__main__':

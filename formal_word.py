@@ -5,6 +5,7 @@ conditions. Uses python-docx with an optional local logo.
 """
 from __future__ import annotations
 
+from collections.abc import Collection
 from math import ceil
 from pathlib import Path
 import unicodedata
@@ -371,14 +372,16 @@ def _general_paragraphs(doc, value):
             p.paragraph_format.first_line_indent = Pt(24)
 
 
-def create_formal_document(results: list[dict], options: dict, *, title: str, source_name: str) -> WordDocument:
+def create_formal_document(results: list[dict], options: dict, *, title: str, source_name: str,
+                           empty_sheets: Collection[str] = ()) -> WordDocument:
     """Build an editable DOCX for one or more selected, already-converted sheets.
 
     ``options`` accepts projectName, documentTitle, documentCode, version,
     organization, author, reviewer, approver, date, overview, basis, hardware,
     and revisionNote. Unfilled engineering facts are explicitly marked;
     pagination is deferred to Word (including TOC and total page fields).
-    The caller owns saving the returned document.
+    The caller owns saving the returned document. Names in ``empty_sheets``
+    appear only in the source-sheet appendix, not in the engineering body.
     """
     meta = _metadata(options, title)
     doc = Document()
@@ -440,7 +443,8 @@ def create_formal_document(results: list[dict], options: dict, *, title: str, so
 
     entries = [(1, "1. 总则", "general")]
     by_key = {"general": entries[0]}
-    for i, res in enumerate(results, 2):
+    body_results = [res for res in results if res["sheetName"] not in empty_sheets]
+    for i, res in enumerate(body_results, 2):
         entry = (1, f"{i}. {res['sheetName']}", f"sheet_{i}")
         entries.append(entry)
         by_key[entry[2]] = entry
@@ -449,8 +453,12 @@ def create_formal_document(results: list[dict], options: dict, *, title: str, so
                 entry = (2, line["text"], f"device_{i}_{j}")
                 entries.append(entry)
                 by_key[entry[2]] = entry
-    warnings = [(res["sheetName"], w["source"], w["message"])
-                for res in results for w in res["warnings"]]
+    warnings = []
+    for res in results:
+        sheet = res["sheetName"]
+        if sheet in empty_sheets:
+            warnings.append((sheet, "—", "未识别到条件项，未编入正文，请核对原表。"))
+        warnings.extend((sheet, w["source"], w["message"]) for w in res["warnings"])
     if warnings:
         entries.append((1, "附录A  原表说明", "review"))
     ids = {key: i + 1 for i, (_, _, key) in enumerate(entries)}
@@ -468,7 +476,7 @@ def create_formal_document(results: list[dict], options: dict, *, title: str, so
         _general_paragraphs(doc, value)
 
     lists = _NativeLists(doc)
-    for i, res in enumerate(results, 2):
+    for i, res in enumerate(body_results, 2):
         if i == 2:
             doc.add_page_break()
         _heading(doc, by_key[f"sheet_{i}"], ids)
@@ -497,7 +505,9 @@ def create_formal_document(results: list[dict], options: dict, *, title: str, so
     if warnings:
         doc.add_page_break()
         _heading(doc, entries[-1], ids)
-        _paragraph(doc, "以下为原表中存在的空项、重复章节及逻辑含义不明确的内容说明。", after=8, size=11)
+        intro = ("以下为未识别到条件项的工作表，以及原表中存在的空项、重复章节及逻辑含义不明确的内容说明。"
+                 if empty_sheets else "以下为原表中存在的空项、重复章节及逻辑含义不明确的内容说明。")
+        _paragraph(doc, intro, after=8, size=11)
         widths = (45, 31, 84)
         table = doc.add_table(rows=1, cols=3)
         _table_style(table, widths)

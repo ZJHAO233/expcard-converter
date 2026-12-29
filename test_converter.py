@@ -16,23 +16,23 @@ class QualifiedLogicTests(unittest.TestCase):
             ["试验内容"],
             ["1.相或"],
             ["序号", "条件内容", None, None, "定值", "条件确认"],
-            [1, "示例启动按钮", None, None, None, "是□"],
-            [2, "与，脉冲3秒", "示例联锁按钮", None, None, "是□"],
-            [None, None, "检测信号成立", None, None, "是□"],
+            [1, "干物抑尘启动按钮", None, None, None, "是□"],
+            [2, "与，脉冲3秒", "干物抑尘联锁按钮", None, None, "是□"],
+            [None, None, "压力检测75度（翻）", None, None, "是□"],
             ["试验恢复"],
         ]
         result = convert_rows(rows)
-        self.assertIn("1. 示例启动按钮\n2. 示例联锁按钮 与，脉冲3秒 检测信号成立", result["markdown"])
+        self.assertIn("1. 干物抑尘启动按钮\n2. 原分组限定：与，脉冲3秒\n    a. 干物抑尘联锁按钮\n    b. 压力检测75度（翻）", result["markdown"])
         self.assertNotIn("是□", result["markdown"])
         group = result["blocks"][-1]
         self.assertEqual(group["logic"], "与，脉冲3秒")
         self.assertEqual([child["text"] for child in group["children"]],
-                         ["示例联锁按钮", "检测信号成立"])
+                         ["干物抑尘联锁按钮", "压力检测75度（翻）"])
 
     def test_group_stops_before_next_number(self):
         result = convert_rows([[1, "与，脉冲5秒", "A"], [None, None, "B"],
                                [2, "C"]])
-        self.assertEqual(result["markdown"], "1. A 与，脉冲5秒 B\n2. C")
+        self.assertEqual(result["markdown"], "1. 原分组限定：与，脉冲5秒\n    a. A\n    b. B\n2. C")
 
     def test_single_operand_does_not_lose_qualifier(self):
         result = convert_rows([[1, "与，脉冲3秒", "A"]])
@@ -201,7 +201,7 @@ class RefactoredModelTests(unittest.TestCase):
         hierarchy = convert_rows(rows, layout_mode="hierarchy")
         self.assertEqual(auto["blocks"], hierarchy["blocks"])
         self.assertEqual(auto["markdown"], inline["markdown"])
-        self.assertIn("A 与，脉冲3秒 B", inline["markdown"])
+        self.assertIn("原分组限定：与，脉冲3秒\n    a. A\n    b. B", inline["markdown"])
         self.assertIn("原分组限定：与，脉冲3秒", hierarchy["markdown"])
         self.assertEqual([line["depth"] for line in hierarchy["layout"] if line["kind"] == "item"], [0, 1, 1])
         self.assertEqual(hierarchy["sourceRows"][3][1], "与，脉冲3秒")

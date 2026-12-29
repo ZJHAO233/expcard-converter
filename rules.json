@@ -4,9 +4,12 @@
     "markers": ["序号", "条件内容", "定值", "条件确认", "备注"],
     "header": "序号",
     "conditionColumn": "条件内容",
-    "stopColumns": ["定值", "条件确认", "备注"],
+    "headerAliases": ["编号"],
+    "conditionColumnAliases": ["条件", "逻辑条件"],
+    "stopColumns": ["定值", "条件确认", "确认", "备注", "取反", "延时", "延迟", "脉冲"],
+    "annotationColumns": {"定值": "setpoint", "取反": "negation", "延时": "delay", "延迟": "delay", "脉冲": "pulse"},
     "titlePatterns": ["^[零〇一二三四五六七八九十百千万两]+、"],
-    "subtitlePatterns": ["^\\d+\\.[^\\s]+"],
+    "subtitlePatterns": ["^\\d+\\.\\s*\\S"],
     "numberPatterns": ["^\\d+$"],
     "subitemPatterns": ["^\\d+\\.\\d+$"],
     "preconditionSection": "试验条件",
@@ -27,9 +30,8 @@
   "qualified": [
     {"pattern": "^与延时.*$", "operator": "且", "preserve": true},
     {"pattern": "^或延时.*$", "operator": "或", "preserve": true},
-    {"pattern": "^与[，,]\\s*(?:脉冲|延时).+$", "operator": "且", "preserve": true},
-    {"pattern": "^且[，,]\\s*(?:脉冲|延时).+$", "operator": "且", "preserve": true},
-    {"pattern": "^或[，,]\\s*(?:脉冲|延时).+$", "operator": "或", "preserve": true},
+    {"pattern": "^(?:相与|与|且)[，,]\\s*(?:脉冲|延时|延迟).+$", "operator": "且", "preserve": true},
+    {"pattern": "^(?:相或|或)[，,]\\s*(?:脉冲|延时|延迟).+$", "operator": "或", "preserve": true},
     {"pattern": "^或取反[，,]\\s*(?:脉冲|延时).+$", "operator": "或取反", "preserve": true}
   ],
   "specialR": [

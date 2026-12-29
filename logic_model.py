@@ -109,6 +109,16 @@ class Rules:
         for key in ("header", "conditionColumn", "preconditionSection", "contentSection"):
             if not isinstance(sections["table"].get(key), str) or not sections["table"][key]:
                 raise RulesError(f"table.{key} 必须是非空字符串")
+        for key in ("headerAliases", "conditionColumnAliases"):
+            value = sections["table"].get(key, [])
+            if not isinstance(value, list) or not all(isinstance(label, str) and label.strip() for label in value):
+                raise RulesError(f"table.{key} 必须是字符串数组")
+        annotation_columns = sections["table"].get("annotationColumns", {})
+        if not isinstance(annotation_columns, Mapping) or any(
+                not (isinstance(label, str) and label.strip() and isinstance(kind, str)
+                     and kind in {"setpoint", "negation", "delay", "pulse", "timing"})
+                for label, kind in annotation_columns.items()):
+            raise RulesError("table.annotationColumns 必须将表头映射到有效的限定类型")
         for key in ("titlePatterns", "subtitlePatterns", "numberPatterns", "subitemPatterns"):
             for pattern in sections["table"][key]:
                 try:
@@ -283,13 +293,16 @@ def _classify_node(node: LogicNode, rules: Rules, path: str) -> LogicNode:
     if node.raw is None and node.logic:
         node.raw = node.logic
     operator, qualifier = _operator_and_qualifier(node.logic, rules)
-    if node.kind in {"title", "subtitle"}:
-        # Preserve source ``logic`` but do not assign chapter-level semantics.
+    if node.kind == "subtitle" and operator in {"且", "或"} and not qualifier:
+        # Applies to the following direct items up to the next heading; nested
+        # groups own their own operators. Keep the layout as a flat heading/list.
+        node.metadata = {**(node.metadata or {}), "scope": "section"}
+    elif node.kind in {"title", "subtitle"}:
+        # An unresolved/qualified heading does not imply a Boolean relation.
         operator, qualifier = "", ""
     node.operator = node.operator or operator
     node.qualifier = node.qualifier or qualifier
 
-    # Section titles are intentionally not assigned chapter-level relations.
     if node.kind == "title":
         node.semantic_type = node.semantic_type or "section"
     elif node.kind == "subtitle":
