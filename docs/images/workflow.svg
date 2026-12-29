@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="370" viewBox="0 0 1120 370" role="img" aria-labelledby="title description">
+  <title id="title">Excel 到 Word 的转换流程示意</title>
+  <desc id="description">用虚构的设备启动条件展示导入表格、复核逻辑与来源定位、导出 Word 的过程。</desc>
+  <defs>
+    <style>
+      .ui{font-family:system-ui,"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+      .label{font-size:20px;font-weight:700;fill:#283129}
+      .small{font-size:13px;fill:#46594c}
+      .chip{font-size:12px;font-weight:750;fill:#903b27}
+      .mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:700}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1118" height="368" rx="22" fill="#f0efe7" stroke="#cdd0c5"/>
+  <g class="ui">
+    <text x="42" y="44" class="mono" fill="#365c4b" letter-spacing="2">DATA → LOGIC → DOCUMENT</text>
+    <text x="1078" y="44" text-anchor="end" class="small">合成样例 · 流程示意</text>
+    <g transform="translate(38 62)">
+      <rect width="316" height="256" rx="14" fill="#fffdf7" stroke="#d0d5c9"/>
+      <rect x="17" y="16" width="32" height="26" rx="7" fill="#dcebe1"/>
+      <text x="33" y="33" text-anchor="middle" class="mono" fill="#305d48">01</text>
+      <text x="60" y="36" class="label">导入 Excel</text>
+      <text x="18" y="64" class="small">设备启动试验卡.xlsx</text>
+      <rect x="18" y="83" width="280" height="124" rx="6" fill="#f6f8f1" stroke="#d2dace"/>
+      <rect x="82" y="115" width="151" height="30" fill="#cee6d8"/>
+      <path d="M18 114h280m-280 31h280m-280 31h280M82 83v124m151-124v124" stroke="#d2dace"/>
+      <g class="small">
+        <text x="34" y="104">序号</text><text x="94" y="104">条件内容</text><text x="245" y="104">定值</text>
+        <text x="44" y="135">1</text><text x="94" y="135" fill="#294e3e">出口压力正常</text><text x="245" y="135">0.6 MPa</text>
+        <text x="44" y="166">2</text><text x="94" y="166">远方模式投入</text>
+        <text x="44" y="197">3</text><text x="94" y="197">设备无故障</text>
+      </g>
+      <text x="18" y="233" class="small">识别表头、条件列和定值</text>
+    </g>
+    <g transform="translate(402 62)">
+      <rect width="316" height="256" rx="14" fill="#fffdf7" stroke="#d0d5c9"/>
+      <rect x="17" y="16" width="32" height="26" rx="7" fill="#f7e1d7"/>
+      <text x="33" y="33" text-anchor="middle" class="mono" fill="#903b27">02</text>
+      <text x="60" y="36" class="label">预览与复核</text>
+      <rect x="18" y="57" width="280" height="150" rx="7" fill="#f9f7ef" stroke="#dddacf"/>
+      <text x="31" y="81" font-size="15" font-weight="750" fill="#283129">启动允许条件（与）</text>
+      <path d="M36 94v95m0-73h13m-13 34h13m-13 34h13" fill="none" stroke="#a6b6a8" stroke-width="1.5"/>
+      <rect x="49" y="101" width="234" height="30" rx="6" fill="#f7e1d7"/>
+      <text x="58" y="120" class="small" fill="#5e3126">出口压力正常（定值：0.6 MPa）</text>
+      <rect x="245" y="106" width="30" height="19" rx="5" fill="#fff9f2"/>
+      <text x="260" y="120" text-anchor="middle" class="chip">B4</text>
+      <text x="57" y="155" class="small">远方模式投入</text>
+      <text x="57" y="188" class="small">设备无故障</text>
+      <text x="18" y="233" class="small">点坐标，回看原表对应位置</text>
+    </g>
+    <g transform="translate(766 62)">
+      <rect width="316" height="256" rx="14" fill="#fffdf7" stroke="#d0d5c9"/>
+      <rect x="17" y="16" width="32" height="26" rx="7" fill="#dcebe1"/>
+      <text x="33" y="33" text-anchor="middle" class="mono" fill="#305d48">03</text>
+      <text x="60" y="36" class="label">导出 Word</text>
+      <rect x="71" y="56" width="172" height="153" rx="6" fill="#303e34" opacity=".09"/>
+      <rect x="68" y="53" width="172" height="153" rx="6" fill="#fff" stroke="#d3d8cd"/>
+      <rect x="86" y="67" width="47" height="17" rx="4" fill="#dcebe1"/>
+      <text x="109" y="79" text-anchor="middle" font-size="10" font-weight="800" fill="#305d48">DOCX</text>
+      <text x="154" y="107" text-anchor="middle" font-size="15" font-weight="750" fill="#283129">设备控制逻辑说明</text>
+      <path d="M87 119h133m-133 48h133" stroke="#d6ddd2"/>
+      <g class="small">
+        <text x="89" y="140">目录</text><text x="211" y="140">1</text>
+        <text x="89" y="160">设备启动逻辑</text><text x="211" y="160">2</text>
+        <text x="89" y="189">原表说明</text><text x="211" y="189">3</text>
+      </g>
+      <text x="18" y="233" class="small">正式说明书或简洁正文</text>
+    </g>
+    <path d="M370 188h15m-5-5 5 5-5 5m354-5h15m-5-5 5 5-5 5" fill="none" stroke="#9c4a34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="560" y="347" text-anchor="middle" class="small">本机转换 · 先核对，再成稿</text>
+  </g>
+</svg>

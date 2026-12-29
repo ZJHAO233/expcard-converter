@@ -1,21 +1,20 @@
 # ExpCard Converter · Python Web
 
-Excel 试验卡 / 逻辑说明书转换工具。它在本机读取 `.xlsx` / `.xlsm`，识别表格结构与逻辑层级，并直接生成 Word 说明书；浏览器只负责本地界面交互，文件不会上传到网络。
+![ExpCard Converter：从 Excel 条件表到逻辑分组，再到 Word 说明书](docs/images/hero.svg)
 
-> 当前推荐分支：`python-web-modern` · [下载 Windows x64 便携版](https://github.com/ZJHAO233/expcard-converter/releases/tag/v2.1.0-modern)
+**把 Excel 试验卡，转换成可逐条核对的 Word 逻辑说明书。**
 
-## 功能概览
+本机读取 `.xlsx` / `.xlsm`，保留逻辑层级和原表坐标，直接生成 Word。浏览器只负责本地交互，工作簿无需上传。
 
-- Excel 解析、合并单元格识别、试验内容与设备章节识别
-- 与、或、限定逻辑、命名组、特殊项和未知项的结构化逻辑模型
-- 说明书预览、Markdown 预览、完整原表和逻辑树复核
-- 原表坐标定位、条件/信号来源对照、待复核项清单
-- 当前工作表或全部工作表转换
-- 智能排版、内联排版、分层排版
-- Word 直接生成：正式工程说明书或简洁工程正文
-- 浅色、深色、玻璃主题；最近使用文件提示只保存文件名、大小和日期
-- 导出前确认范围、待复核项、排版模式和输出文件名
-- 底部工作流提示：导入 Excel → 识别结构 → 复核逻辑 → 导出 Word
+**[下载 Windows x64 便携版](https://github.com/ZJHAO233/expcard-converter/releases/download/v2.1.0-modern/ExpCardConverter-PythonWeb-v2.1.0-modern-windows-x64.zip)** · [版本更新](https://github.com/ZJHAO233/expcard-converter/releases/latest) · [从源码运行](#从源码运行)
+
+## 转换流程
+
+![流程示意：导入 Excel，在预览里按坐标回看原表，导出 Word](docs/images/workflow.svg)
+
+| 导入与识别 | 预览与复核 | Word 导出 |
+| --- | --- | --- |
+| 选择单张或全部工作表。按表头、合并区域识别章节、条件与分组。 | 在说明书、原表、逻辑树与 Markdown 间切换。点击坐标核对原值，歧义项单独列出。 | 支持智能、内联或分层排版；可导出带目录的正式说明书，或仅导出简洁正文。 |
 
 ## Windows 便携版（推荐）
 
